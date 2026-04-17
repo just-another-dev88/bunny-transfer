@@ -1,0 +1,52 @@
+name: Bunny.net Storage Transfer
+
+on:
+  workflow_dispatch:
+    inputs:
+      src_zone:
+        description: 'Source Storage Zone Name'
+        required: true
+      src_key:
+        description: 'Source Storage Zone Password (Access Key)'
+        required: true
+      src_region:
+        description: 'Source Region (e.g., de, ny, sg)'
+        default: 'de'
+        required: true
+      dst_zone:
+        description: 'Destination Storage Zone Name'
+        required: true
+      dst_key:
+        description: 'Destination Storage Zone Password (Access Key)'
+        required: true
+      dst_region:
+        description: 'Destination Region (e.g., de, ny, sg)'
+        default: 'de'
+        required: true
+
+jobs:
+  transfer:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run Transfer
+        env:
+          BUNNY_SRC_ZONE: ${{ github.event.inputs.src_zone }}
+          BUNNY_SRC_KEY: ${{ github.event.inputs.src_key }}
+          BUNNY_SRC_REGION: ${{ github.event.inputs.src_region }}
+          BUNNY_DST_ZONE: ${{ github.event.inputs.dst_zone }}
+          BUNNY_DST_KEY: ${{ github.event.inputs.dst_key }}
+          BUNNY_DST_REGION: ${{ github.event.inputs.dst_region }}
+        run: python transfer.py
